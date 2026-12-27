@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>阿里山森林鐵路爬坡法｜3D 互動導覽</title>
+<meta name="description" content="用 3D 模型看懂阿里山森林鐵路如何從海拔 30 公尺爬到 2,451 公尺：獨立山螺旋、之字形折返、Shay 傘形齒輪蒸汽機車與推進運轉，附語音導覽。">
+<meta name="theme-color" content="#14241f">
+<meta property="og:title" content="阿里山森林鐵路爬坡法">
+<meta property="og:description" content="一列小火車，怎麼爬上兩千公尺的高山？">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/theme.css">
+</head>
+<body>
+<canvas id="gl" aria-label="阿里山森林鐵路 3D 場景，可拖曳旋轉與縮放"></canvas>
+<div id="fade" aria-hidden="true"><span id="fadeT"></span></div>
+<div id="top">
+  <div id="brand"><i></i><span>阿里山森林鐵路爬坡法</span></div>
+  <button class="tb" data-a="home">回到全景</button>
+  <button class="tb" data-a="menu">目錄</button>
+  <button class="tb" data-a="quiz">測驗</button>
+  <button class="tb xs" data-a="voice" aria-pressed="true">語音</button>
+  <button class="tb xs" data-a="sound" aria-pressed="false">音效</button>
+  <button class="tb xs" data-a="full">全螢幕</button>
+  <button class="tb" data-a="help">說明</button>
+</div>
+<aside id="card" aria-label="導覽內容">
+  <header><p id="kick"></p><h1 id="title"></h1></header>
+  <div id="body"><h2 id="head"></h2><p id="say" aria-live="polite"></p><dl id="facts"></dl><div id="ctls"></div></div>
+  <div id="dots"></div>
+</aside>
+<dl id="hud" class="off" aria-label="列車行車資訊">
+  <div class="big"><dt>海拔</dt><dd id="hE">0 m</dd></div>
+  <div><dt>區間平均坡度</dt><dd id="hG">0‰</dd></div>
+  <div><dt>里程</dt><dd id="hK">0 km</dd></div>
+  <div class="m0"><dt>林帶</dt><dd id="hF"></dd></div>
+  <div><dt>機車</dt><dd id="hP"></dd></div>
+</dl>
+<div id="drive" hidden><canvas width="860" height="300" aria-label="駕駛臺儀表"></canvas></div>
+<div id="bubble" role="status"><b id="bubN"></b><span id="bubT"></span></div>
+<div id="tip" aria-hidden="true"></div><div id="toast" role="status"></div>
+<nav id="bar" aria-label="導覽控制">
+  <div class="trans">
+    <button data-a="prev" aria-label="上一段"><svg viewBox="0 0 24 24"><path d="M6 5h3v14H6zM20 5v14L9.5 12z"/></svg></button>
+    <button id="playB" data-a="play" aria-pressed="false"><svg class="pl" viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><span id="playT">自動導覽</span></button>
+    <button data-a="next" aria-label="下一段"><svg viewBox="0 0 24 24"><path d="M15 5h3v14h-3zM4 5v14l10.5-7z"/></svg></button>
+    <button id="foldB" data-a="fold" aria-label="收合或展開說明卡" aria-expanded="true"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zm2 2v12h5V6zm7 0v12h7V6z" fill-rule="evenodd"/></svg></button>
+  </div>
+  <div id="route"></div>
+</nav>
+<dialog id="menu" aria-label="導覽目錄"><button class="x">關閉</button><div><h2>導覽目錄</h2><ol id="menuList"></ol></div></dialog>
+<dialog id="quiz" aria-label="測驗"><button class="x">關閉</button><div><h2>爬坡測驗</h2><div id="quizB"></div></div></dialog>
+<dialog id="help" class="help" aria-label="操作說明"><button class="x">關閉</button><div><h2>操作說明</h2>
+  <dl><dt>電腦</dt><dd>按住左鍵拖曳旋轉，滾輪縮放，按住右鍵平移。</dd><dt>手機</dt><dd>單指旋轉，雙指縮放與平移。</dd><dt>點選</dt><dd>點人物會和你說話，點車輛、機件、看板會說明或動作。</dd><dt>鍵盤</dt><dd>左右鍵換段落，空白鍵播放或暫停，H 回到全景，M 開目錄，V 開關語音。</dd></dl>
+  <h3>聲音</h3><div class="row"><button class="act" data-a="voice" aria-pressed="true">語音導覽</button><button class="act" data-a="sound" aria-pressed="false">環境音效</button></div>
+  <label class="ctl slide" style="margin-top:12px"><span>朗讀速度</span><output id="rateO">1.0 倍</output><input id="rate" type="range" min="0.6" max="1.6" step="0.1" value="1"></label>
+  <p>語音使用裝置內建的中文語音，沒有中文語音的裝置會以字幕依時間播放。</p>
+  <h3>內容依據與限制</h3><ul id="src"></ul></div></dialog>
+<div id="boot"><div>
+  <svg viewBox="0 0 640 190" fill="none" aria-hidden="true"><path d="M0 178H92C150 178 150 150 190 150c74 0 74-42 26-42s-44 26 8 20c70-8 74-58 34-58s-38 32 12 26c60-8 88-34 128-34l84-14-70-18 128-20" stroke="#ff9d5c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><g fill="#b8261c"><rect x="20" y="152" width="34" height="19" rx="4"/><rect x="58" y="152" width="34" height="19" rx="4"/></g><path d="M20 160h72" stroke="#efe6cf" stroke-width="3"/></svg>
+  <h1>阿里山森林鐵路爬坡法</h1><p>一列兩公尺寬的小火車，怎麼從海拔 30 公尺的嘉義，爬上兩千多公尺的檜木林？走進 3D 山林，親手轉動答案。</p>
+  <div class="go"><button class="act main" id="goA" disabled>載入中</button><button class="act" id="goM" disabled>自己探索</button></div>
+  <small>建議開啟聲音。自動導覽會依序朗讀，隨時可以暫停並自由旋轉。</small></div></div>
+<noscript>本網站需要 JavaScript 與 WebGL。</noscript>
+<script type="module" src="js/main.js"></script>
+</body></html>
